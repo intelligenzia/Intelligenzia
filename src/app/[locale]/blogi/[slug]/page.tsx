@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { getBlogPost, getAllBlogPosts, slugify } from '@/lib/content';
 import { Markdown } from '@/components/markdown';
+import { YouTubeEmbed } from '@/components/youtube-embed';
 import { TableOfContents } from '@/components/table-of-contents';
 import { ArticleJsonLd, BreadcrumbJsonLd } from '@/components/json-ld';
 import { AlternatePathProvider } from '@/components/alternate-path-context';
@@ -100,7 +101,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const blogPath = locale === 'fi' ? '/blogi' : '/blog';
   const authorsPath = locale === 'fi' ? '/kirjoittajat' : '/authors';
-  const coverImage = post.frontmatter.cover;
+  const { cover: coverImage, video } = post.frontmatter;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://intelligenzia.fi';
 
   const breadcrumbs = [
@@ -137,8 +138,17 @@ export default async function BlogPostPage({ params }: Props) {
               </Link>
             </Button>
 
-            {/* Cover Image */}
-            {coverImage && (
+            {/* Talk video, or the cover photo */}
+            {video && (
+              <div className="mb-8">
+                <YouTubeEmbed
+                  videoId={video}
+                  title={post.frontmatter.title}
+                  poster={coverImage && `/blog/${coverImage}`}
+                />
+              </div>
+            )}
+            {coverImage && !video && (
               <div className="relative mb-8 aspect-2/1 overflow-hidden rounded-lg">
                 <Image
                   src={`/blog/${coverImage}`}
