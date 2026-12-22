@@ -16,6 +16,8 @@ export interface BlogFrontmatter {
   author: string;
   category: string;
   cover?: string;
+  /** YouTube ID. The player replaces the cover photo, with `cover` as its poster. */
+  video?: string;
   description?: string;
   keywords?: string[];
   alternateSlug?: string;

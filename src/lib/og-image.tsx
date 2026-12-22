@@ -24,6 +24,8 @@ interface OgImageProps {
   section?: string;
   /** A file under /public (e.g. "/blog/cover.jpeg") shown on the right. */
   image?: string;
+  /** A 16:9 talk cover, whose title is on the left: crop to the right side. */
+  cropRight?: boolean;
 }
 
 const fontFile = (name: string) =>
@@ -103,7 +105,13 @@ function Hexagon() {
   );
 }
 
-export async function generateOgImage({ title, description, section, image }: OgImageProps) {
+export async function generateOgImage({
+  title,
+  description,
+  section,
+  image,
+  cropRight = false,
+}: OgImageProps) {
   const [fonts, logo, photo] = await Promise.all([
     loadFonts(),
     publicFileAsDataUrl('/icon.png'),
@@ -188,14 +196,28 @@ export async function generateOgImage({ title, description, section, image }: Og
         </div>
 
         {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo}
-            alt=""
-            width={470}
-            height={630}
-            style={{ objectFit: 'cover', width: 470, height: 630 }}
-          />
+          // Satori ignores object-position, so the crop is done by the box.
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: cropRight ? 'flex-end' : 'flex-start',
+              width: 470,
+              height: 630,
+              overflow: 'hidden',
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt=""
+              style={{
+                objectFit: 'cover',
+                flexShrink: 0,
+                width: cropRight ? 1120 : 470,
+                height: 630,
+              }}
+            />
+          </div>
         ) : (
           <div style={{ display: 'flex', borderLeft: `2px solid ${RULE}` }}>
             <Hexagon />
