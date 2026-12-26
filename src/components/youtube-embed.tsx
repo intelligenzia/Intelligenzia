@@ -8,13 +8,17 @@ import { useLocale } from 'next-intl';
 interface YouTubeEmbedProps {
   videoId: string;
   title?: string;
+  /** Local still shown until play, so nothing loads from YouTube before the
+   *  click. Used where the page already shows the title, so no caption. */
+  poster?: string;
 }
 
-export function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, title, poster }: YouTubeEmbedProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const fi = useLocale() === 'fi';
   const label = title || (fi ? 'YouTube-video' : 'YouTube video');
-  const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+  const caption = poster ? undefined : title;
+  const thumbnailUrl = poster ?? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   const fallbackThumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 
   if (isPlaying) {
@@ -29,8 +33,8 @@ export function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
             className="absolute inset-0 h-full w-full"
           />
         </div>
-        {title && (
-          <p className="mt-2 text-sm font-medium text-foreground line-clamp-2">{title}</p>
+        {caption && (
+          <p className="mt-2 text-sm font-medium text-foreground line-clamp-2">{caption}</p>
         )}
       </div>
     );
@@ -50,11 +54,13 @@ export function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            if (target.src !== fallbackThumbnailUrl) {
+            if (!poster && target.src !== fallbackThumbnailUrl) {
               target.src = fallbackThumbnailUrl;
             }
           }}
-          unoptimized
+          unoptimized={!poster}
+          priority={Boolean(poster)}
+          sizes={poster ? '(min-width: 1280px) 768px, (min-width: 704px) 672px, 100vw' : undefined}
         />
         <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
           <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-primary text-primary-foreground transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
@@ -62,8 +68,8 @@ export function YouTubeEmbed({ videoId, title }: YouTubeEmbedProps) {
           </div>
         </div>
       </button>
-      {title && (
-        <p className="mt-2 text-sm font-medium text-foreground line-clamp-2">{title}</p>
+      {caption && (
+        <p className="mt-2 text-sm font-medium text-foreground line-clamp-2">{caption}</p>
       )}
     </div>
   );

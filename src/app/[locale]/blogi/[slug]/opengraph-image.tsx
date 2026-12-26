@@ -18,6 +18,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     description,
     section: 'Blogi',
     image: post?.frontmatter.cover ? `/blog/${post.frontmatter.cover}` : undefined,
+    cropRight: Boolean(post?.frontmatter.video),
   });
 }
 
