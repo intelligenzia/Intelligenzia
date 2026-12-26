@@ -1,0 +1,41 @@
+name: IndexNow
+
+# Tells Bing and the other IndexNow search engines which pages changed.
+# Runs daily, so it covers every deploy and content change. The hashes from the
+# last run live in the Actions cache.
+on:
+  schedule:
+    - cron: '32 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - run: node scripts/indexnow.mjs
+        env:
+          SITE_URL: https://intelligenzia.fi
+          INDEXNOW_KEY: dee2dc22f52e47b08380a1f3be3109a4
+
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
